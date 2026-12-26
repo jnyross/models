@@ -26,14 +26,16 @@ assert.ok(typeof geminiDeclaration.verification === 'string' && geminiDeclaratio
 const declaredGeminiModels = new Map();
 for (const [provider, ids] of Object.entries(geminiDeclaration.models)) {
   assert.ok(Array.isArray(ids), `${provider}: expected explicit Gemini model IDs`);
-  assert.equal(new Set(ids).size, ids.length, `${provider}: duplicate Gemini declarations`);
+  const declared = new Set();
   for (const id of ids) {
+    assert.ok(!declared.has(id), `${provider}/${id}: duplicate Gemini declarations`);
+    declared.add(id);
     assert.ok(typeof id === 'string' && id.startsWith('gemini-'), `${provider}/${id}: invalid Gemini declaration`);
     assert.equal(models[provider]?.filter((model) => model.id === id).length, 1, `${provider}/${id}: declaration must match exactly one catalog model`);
     const documented = officialEvidence[provider]?.[id]?.web_search;
     assert.ok(documented === undefined || documented === true, `${provider}/${id}: declaration contradicts documented evidence`);
   }
-  declaredGeminiModels.set(provider, new Set(ids));
+  declaredGeminiModels.set(provider, declared);
 }
 
 const clientSearchBySlug = new Map(
